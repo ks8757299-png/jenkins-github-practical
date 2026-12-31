@@ -1,11 +1,12 @@
 pipeline {
-parameters {
-    choice(
-        name: 'ENVIRONMENT',
-        choices: ['dev', 'testing', 'production'],
-        description: 'Select deployment environment'
-    )
-}
+    parameters {
+        choice(
+            name: 'ENVIRONMENT',
+            choices: ['dev', 'testing', 'production'],
+            description: 'Select deployment environment'
+        )
+    }
+
     agent any
 
     stages {
@@ -37,5 +38,13 @@ parameters {
                 }
             }
         }
+
+        stage('Archive Artifact') {
+            steps {
+                sh "echo 'Build completed for ${params.ENVIRONMENT}' > build-info.txt"
+                archiveArtifacts artifacts: 'build-info.txt', fingerprint: true
+            }
+        }
     }
 }
+```
