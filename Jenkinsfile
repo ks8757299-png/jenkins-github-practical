@@ -12,13 +12,22 @@ pipeline {
 
         stage('Build') {
             steps {
-                echo 'Application Build Started'
+                echo 'Build stage executed'
             }
         }
 
         stage('Test') {
             steps {
-                echo 'Application Testing Completed'
+                echo 'Test stage executed'
+            }
+        }
+
+        stage('Use Credentials') {
+            steps {
+                withCredentials([string(credentialsId: 'my-secret', variable: 'MY_SECRET')]) {
+                    sh 'echo "Credential successfully accessed"'
+                    sh 'test -n "$MY_SECRET" && echo "Secret is available"'
+                }
             }
         }
     }
