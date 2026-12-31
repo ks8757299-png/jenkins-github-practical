@@ -1,4 +1,11 @@
 pipeline {
+parameters {
+    choice(
+        name: 'ENVIRONMENT',
+        choices: ['dev', 'testing', 'production'],
+        description: 'Select deployment environment'
+    )
+}
     agent any
 
     stages {
@@ -12,7 +19,7 @@ pipeline {
 
         stage('Build') {
             steps {
-                echo 'Build stage executed'
+                echo "Build started for ${params.ENVIRONMENT} environment"
             }
         }
 
