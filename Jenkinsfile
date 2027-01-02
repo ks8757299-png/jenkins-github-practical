@@ -1,51 +1,47 @@
 pipeline {
-    parameters {
-        choice(
-            name: 'ENVIRONMENT',
-            choices: ['dev', 'testing', 'production'],
-            description: 'Select deployment environment'
-        )
-    }
-
     agent any
 
     stages {
         stage('Build') {
             steps {
-                echo "Building application for ${params.ENVIRONMENT}"
+                echo 'Application build started'
+                sh 'sleep 5'
+                echo 'Application build completed'
             }
         }
 
-        stage('Dev Deployment') {
-            when {
-                expression {
-                    params.ENVIRONMENT == 'dev'
+        stage('Parallel Testing') {
+            parallel {
+                stage('Unit Test') {
+                    steps {
+                        echo 'Unit testing started'
+                        sh 'sleep 5'
+                        echo 'Unit testing completed'
+                    }
                 }
-            }
-            steps {
-                echo 'Deploying application to DEV environment'
+
+                stage('Security Scan') {
+                    steps {
+                        echo 'Security scanning started'
+                        sh 'sleep 5'
+                        echo 'Security scanning completed'
+                    }
+                }
+
+                stage('Code Quality') {
+                    steps {
+                        echo 'Code quality checking started'
+                        sh 'sleep 5'
+                        echo 'Code quality checking completed'
+                    }
+                }
             }
         }
 
-        stage('Testing Deployment') {
-            when {
-                expression {
-                    params.ENVIRONMENT == 'testing'
-                }
-            }
+        stage('Deploy') {
             steps {
-                echo 'Deploying application to TESTING environment'
-            }
-        }
-
-        stage('Production Deployment') {
-            when {
-                expression {
-                    params.ENVIRONMENT == 'production'
-                }
-            }
-            steps {
-                echo 'Deploying application to PRODUCTION environment'
+                echo 'Application deployment started'
+                echo 'Application deployed successfully'
             }
         }
     }
@@ -53,6 +49,14 @@ pipeline {
     post {
         always {
             echo 'Pipeline execution completed'
+        }
+
+        success {
+            echo 'All stages executed successfully'
+        }
+
+        failure {
+            echo 'Pipeline execution failed'
         }
     }
 }
