@@ -1,23 +1,51 @@
 pipeline {
+    parameters {
+        choice(
+            name: 'ENVIRONMENT',
+            choices: ['dev', 'testing', 'production'],
+            description: 'Select deployment environment'
+        )
+    }
+
     agent any
 
     stages {
         stage('Build') {
             steps {
-                echo 'Build process started'
-                sh 'exit 1'
+                echo "Building application for ${params.ENVIRONMENT}"
             }
         }
 
-        stage('Test') {
+        stage('Dev Deployment') {
+            when {
+                expression {
+                    params.ENVIRONMENT == 'dev'
+                }
+            }
             steps {
-                echo 'Testing application'
+                echo 'Deploying application to DEV environment'
             }
         }
 
-        stage('Deploy') {
+        stage('Testing Deployment') {
+            when {
+                expression {
+                    params.ENVIRONMENT == 'testing'
+                }
+            }
             steps {
-                echo 'Deploying application'
+                echo 'Deploying application to TESTING environment'
+            }
+        }
+
+        stage('Production Deployment') {
+            when {
+                expression {
+                    params.ENVIRONMENT == 'production'
+                }
+            }
+            steps {
+                echo 'Deploying application to PRODUCTION environment'
             }
         }
     }
@@ -25,14 +53,6 @@ pipeline {
     post {
         always {
             echo 'Pipeline execution completed'
-        }
-
-        success {
-            echo 'Pipeline successful'
-        }
-
-        failure {
-            echo 'Pipeline failed. Please check the error.'
         }
     }
 }
