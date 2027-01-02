@@ -1,48 +1,23 @@
 pipeline {
-    parameters {
-        choice(
-            name: 'ENVIRONMENT',
-            choices: ['dev', 'testing', 'production'],
-            description: 'Select deployment environment'
-        )
-    }
-
     agent any
 
     stages {
-        stage('Checkout') {
-            steps {
-                echo 'Repository checkout successful'
-                sh 'pwd'
-                sh 'ls -l'
-            }
-        }
-
         stage('Build') {
             steps {
-                echo "Build started for ${params.ENVIRONMENT} environment"
+                echo 'Build process started'
+                sh 'exit 1'
             }
         }
 
         stage('Test') {
             steps {
-                echo 'Test stage executed'
+                echo 'Testing application'
             }
         }
 
-        stage('Use Credentials') {
+        stage('Deploy') {
             steps {
-                withCredentials([string(credentialsId: 'my-secret', variable: 'MY_SECRET')]) {
-                    sh 'echo "Credential successfully accessed"'
-                    sh 'test -n "$MY_SECRET" && echo "Secret is available"'
-                }
-            }
-        }
-
-        stage('Archive Artifact') {
-            steps {
-                sh "echo 'Build completed for ${params.ENVIRONMENT}' > build-info.txt"
-                archiveArtifacts artifacts: 'build-info.txt', fingerprint: true
+                echo 'Deploying application'
             }
         }
     }
@@ -53,11 +28,11 @@ pipeline {
         }
 
         success {
-            echo 'Pipeline executed successfully'
+            echo 'Pipeline successful'
         }
 
         failure {
-            echo 'Pipeline execution failed'
+            echo 'Pipeline failed. Please check the error.'
         }
     }
 }
